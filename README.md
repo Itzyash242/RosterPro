@@ -144,4 +144,4 @@ roster-pro/
 
 ## Author
 
-Built by **Yash Rana** as an end-to-end portfolio project.
+Built by **Rana Yaskumar**.
