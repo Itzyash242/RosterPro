@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign In — Roster Pro</title>
+<meta name="description" content="Sign in to the Roster Pro workspace or explore it instantly with a one-click demo account.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.auth-shell { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+.auth-left {
+  background: linear-gradient(160deg, #0b1120 0%, #172554 100%);
+  color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.auth-left h1 { font-size: 2.3rem; line-height: 1.15; margin: 28px 0 14px; font-weight: 800; letter-spacing: -.03em; }
+.auth-left p { color: #cbd5e1; max-width: 44ch; margin: 0; }
+.auth-points { margin-top: 32px; display: grid; gap: 14px; }
+.auth-pt {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px; padding: 14px 16px; font-size: .88rem; color: #e2e8f0;
+}
+.auth-pt strong { display: block; color: #fff; margin-bottom: 2px; }
+.auth-right { display: grid; place-items: center; padding: 32px 24px; }
+.auth-card { width: min(420px, 100%); padding: 32px; }
+.auth-card h2 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; }
+.pw-wrap { position: relative; }
+.pw-wrap button {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: transparent; color: var(--muted); padding: 4px 8px; font-size: .78rem;
+}
+.auth-card .btn-primary { width: 100%; margin-top: 20px; padding: 12px; }
+.demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.demo-btn { flex-direction: column; gap: 3px; padding: 12px 8px; line-height: 1.2; }
+.demo-btn small { font-weight: 500; font-size: .72rem; color: var(--muted); }
+.demo-note { text-align: center; margin-top: 10px; }
+.back-link { display: inline-block; margin-bottom: 18px; font-size: .85rem; color: var(--muted); font-weight: 600; }
+@media (max-width: 860px) { .auth-shell { grid-template-columns: 1fr; } .auth-left { display: none; } }
+</style>
+</head>
+<body>
+<div class="auth-shell">
+  <aside class="auth-left">
+    <div>
+      <div class="brand" style="color:#fff"><span class="brand-dot">R</span> Roster Pro</div>
+      <h1>Secure identity &amp; access management for modern teams.</h1>
+      <p>Centralise user provisioning, enforce role-based access, and monitor every administrative action in real time.</p>
+      <div class="auth-points">
+        <div class="auth-pt"><strong>Granular RBAC</strong>Admin, Manager, and Member permissions verified server-side.</div>
+        <div class="auth-pt"><strong>Complete Audit Trail</strong>Automatic tracking of logins, edits, exports, and bulk actions.</div>
+        <div class="auth-pt"><strong>Enterprise Security</strong>Bcrypt hashing, prepared statements, and per-session CSRF tokens.</div>
+      </div>
+    </div>
+    <div style="font-size:.82rem;color:#94a3b8">© 2026 Roster Pro · Enterprise Access Console</div>
+  </aside>
+
+  <main class="auth-right">
+    <div class="card auth-card">
+      <a class="back-link" href="index.html">← Back to home</a>
+      <h2 id="at">Sign in</h2>
+      <p class="hint" id="ah" style="margin-bottom:18px">Enter your credentials to access the workspace.</p>
+
+      <form id="af">
+        <div id="nameRow" hidden>
+          <label for="an">Full name</label>
+          <input id="an" name="username" maxlength="60" autocomplete="name" placeholder="e.g. Yash Rana">
+        </div>
+        <div id="deptRow" hidden>
+          <div class="grid-2">
+            <div>
+              <label for="ad">Department</label>
+              <select id="ad" name="department">
+                <option value="Engineering">Engineering</option>
+                <option value="Product">Product</option>
+                <option value="Design">Design</option>
+                <option value="Operations">Operations</option>
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div>
+              <label for="ar">Account Role</label>
+              <select id="ar" name="role">
+                <option value="admin" selected>Admin (Full Access)</option>
+                <option value="manager">Manager (Audit &amp; Export)</option>
+                <option value="user">User (Read-Only)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <label for="ae">Work email</label>
+        <input id="ae" name="email" type="email" autocomplete="email" placeholder="name@company.com" required>
+
+        <label for="ap">Password</label>
+        <div class="pw-wrap">
+          <input id="ap" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          <button type="button" id="eye">Show</button>
+        </div>
+        <p class="hint" id="pwHint" hidden>Use at least 8 characters with a letter and a number.</p>
+
+        <button class="btn btn-primary" id="ab">Sign in</button>
+      </form>
+
+      <p class="hint" id="swapP" style="text-align:center;margin-top:18px">
+        <span id="swT">New here?</span> <a href="#" id="sw" style="font-weight:700">Create an account</a>
+      </p>
+
+      <div id="demoBox" hidden>
+        <div class="divider">or explore instantly</div>
+        <div class="demo-grid">
+          <button type="button" class="btn btn-ghost demo-btn" data-role="admin"><strong>Admin</strong><small>Full access</small></button>
+          <button type="button" class="btn btn-ghost demo-btn" data-role="manager"><strong>Manager</strong><small>Audit &amp; export</small></button>
+          <button type="button" class="btn btn-ghost demo-btn" data-role="user"><strong>Member</strong><small>Read-only</small></button>
+        </div>
+        <p class="hint demo-note">No password needed. Demo sessions are for evaluation only.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+if (localStorage.getItem('roster_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+
+let setup = false, mode = 'login', openRoles = true;
+
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg;
+  t.className = 'show ' + (bad ? 'bad' : 'ok');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 5000);
+}
+
+async function api(url, body){
+  if (location.protocol === 'file:') throw new Error('Open via http://localhost/roster-pro/ in XAMPP.');
+  const o = body ? {method:'POST', body:new URLSearchParams(body)} : {};
+  const res = await fetch(url, o), txt = await res.text();
+  try { return JSON.parse(txt); }
+  catch { throw new Error('Server error (HTTP ' + res.status + '). Check XAMPP Apache & MySQL.'); }
+}
+
+function renderMode(){
+  const m = setup ? 'setup' : mode;
+  const copy = {
+    setup:  ['Create administrator account', 'First-time setup: this account will have full admin access.', 'Create Admin Account'],
+    signup: ['Create your account', 'Register for workspace access in seconds.', 'Create Account'],
+    login:  ['Sign in to Roster Pro', 'Enter your credentials to open the dashboard.', 'Sign in']
+  }[m];
+  $('#at').textContent = copy[0];
+  $('#ah').textContent = copy[1];
+  $('#ab').textContent = copy[2];
+  $('#nameRow').hidden = m === 'login';
+  $('#deptRow').hidden = m !== 'signup';
+  $('#ar').parentElement.hidden = !openRoles;
+  $('#an').required = m !== 'login';
+  $('#ap').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('#pwHint').hidden = m === 'login';
+  $('#swapP').hidden = setup;
+  $('#swT').textContent = m === 'login' ? 'New to Roster Pro?' : 'Already have an account?';
+  $('#sw').textContent = m === 'login' ? 'Create an account' : 'Sign in';
+}
+
+$('#eye').onclick = () => {
+  const inp = $('#ap');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  $('#eye').textContent = inp.type === 'password' ? 'Show' : 'Hide';
+};
+
+$('#sw').onclick = e => {
+  e.preventDefault();
+  mode = mode === 'login' ? 'signup' : 'login';
+  renderMode();
+};
+
+$('#af').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#ab'); btn.disabled = true;
+  try {
+    const r = await api('api/auth.php?action=' + (setup ? 'setup' : mode), Object.fromEntries(new FormData(e.target)));
+    if (r.error === '000') {
+      toast(r.message, false);
+      setTimeout(() => location.href = 'app.html', 350);
+    } else {
+      toast(r.message, true);
+      btn.disabled = false;
+    }
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false;
+  }
+});
+
+document.querySelectorAll('.demo-btn').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.demo-btn').forEach(x => x.disabled = true);
+  try {
+    const r = await api('api/auth.php?action=demo', { role: b.dataset.role });
+    if (r.error === '000') { toast(r.message, false); setTimeout(() => location.href = 'app.html', 350); return; }
+    toast(r.message, true);
+  } catch (err) { toast(err.message, true); }
+  document.querySelectorAll('.demo-btn').forEach(x => x.disabled = false);
+});
+
+(async () => {
+  try {
+    const r = await api('api/auth.php');
+    if (r.user && r.user.id) { location.href = 'app.html'; return; }
+    setup = !!r.setup;
+    $('#demoBox').hidden = !r.demo;
+    openRoles = r.open_roles !== false;
+    renderMode();
+  } catch (err) {
+    toast(err.message, true);
+  }
+})();
+</script>
+</body>
+</html>

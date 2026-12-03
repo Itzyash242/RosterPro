@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Documentation — Roster Pro</title>
+<meta name="description" content="REST API reference for Roster Pro: authentication, users, audit logs, CSV export and security rules.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+.doc-nav { background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 0; position: sticky; top: 0; z-index: 20; }
+.doc-nav .wrap { display: flex; justify-content: space-between; align-items: center; }
+.doc-hero { padding: 48px 0 28px; }
+.doc-hero h1 { margin: 0 0 8px; font-size: 2rem; font-weight: 800; }
+.doc-hero p { margin: 0; color: var(--muted); max-width: 66ch; }
+.ep { margin-bottom: 16px; }
+.ep-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.method { padding: 3px 9px; border-radius: 6px; font-size: .75rem; font-weight: 800; letter-spacing: .04em; }
+.GET { background: var(--ok-soft); color: var(--ok); }
+.POST { background: var(--brand-soft); color: var(--brand); }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: .86rem; border: 1px solid var(--line); }
+pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 10px; overflow-x: auto; font-size: .84rem; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<nav class="doc-nav">
+  <div class="wrap">
+    <a class="brand" href="app.html"><span class="brand-dot">R</span> Roster Pro <span class="badge admin">API v2</span></a>
+    <div style="display:flex;gap:10px">
+      <a class="btn btn-ghost btn-sm" href="index.html">Home</a>
+      <a class="btn btn-primary btn-sm" href="login.html">Try Live Demo</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding-bottom:64px">
+  <section class="doc-hero">
+    <h1>REST API &amp; Security Reference</h1>
+    <p>All backend endpoints return structured JSON responses and enforce session authentication, role-based access control, and per-session CSRF tokens on state-changing requests.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method GET">GET</span> <code>/api/auth.php?action=me</code> <span class="badge">Public</span></div>
+    <p class="hint" style="margin:0">Returns current authenticated user profile, CSRF token, whether first-run admin setup is required (<code>setup</code>), and whether sign-up may choose a role (<code>open_roles</code>).</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method POST">POST</span> <code>/api/auth.php?action=setup | signup | login | demo | logout</code> <span class="badge">Public</span></div>
+    <p class="hint" style="margin:0">Handles first-run admin provisioning, self-service registration, bcrypt authentication, and session termination. Emails are case-insensitive. Failed sign-ins record the reason in <code>audit_logs</code>. After 8 failures from one IP in 15 minutes, sign-in returns HTTP 429. <code>action=demo</code> (body: <code>role=admin|manager|user</code>) opens a one-click evaluation session when <code>DEMO_MODE</code> is enabled.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method GET">GET</span> <code>/api/users.php</code> <span class="badge active">Authenticated</span></div>
+    <p class="hint" style="margin:0">Paginated directory supporting query params: <code>q</code>, <code>role</code>, <code>status</code>, <code>department</code>, <code>sort</code>, <code>dir</code>, and <code>page</code>. Also returns KPI stats, 7-day trend, and department counts.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method POST">POST</span> <code>/api/save.php</code> <span class="badge admin">Admin + CSRF</span></div>
+    <p class="hint" style="margin:0">Creates a new user (<code>id=0</code>) or updates an existing account. Prevents self-demotion and self-deactivation.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method POST">POST</span> <code>/api/delete.php</code> <span class="badge admin">Admin + CSRF</span></div>
+    <p class="hint" style="margin:0">Deletes a single user (<code>id</code>) or performs bulk actions (<code>mode=bulk_delete</code> or <code>mode=bulk_status</code> with comma-separated <code>ids</code>).</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method POST">POST</span> <code>/api/profile.php</code> <span class="badge active">Authenticated + CSRF</span></div>
+    <p class="hint" style="margin:0">Self-service profile updates (<code>type=info</code>) and password rotation (<code>type=password</code> with current-password verification).</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method GET">GET</span> <code>/api/audit.php</code> <span class="badge manager">Admin / Manager</span></div>
+    <p class="hint" style="margin:0">Returns paginated, searchable activity logs with actor name, action code, target, details, IP address, and timestamp.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method GET">GET</span> <code>/api/export.php</code> <span class="badge manager">Admin / Manager</span></div>
+    <p class="hint" style="margin:0">Streams a filtered CSV download of the user directory with spreadsheet formula-injection protection.</p>
+  </section>
+
+  <section class="card ep">
+    <div class="ep-head"><span class="method POST">POST</span> <code>/api/seed.php</code> <span class="badge admin">Admin + CSRF</span></div>
+    <p class="hint" style="margin:0">Idempotent seeder that inserts 12 realistic demo employees across departments for presentations and QA testing.</p>
+  </section>
+
+  <section class="card" style="margin-top:24px">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">Standard JSON Response Format</h2>
+    <p class="hint" style="margin:0 0 4px"><code>error</code> is <code>"000"</code> or <code>"200"</code> on success; anything else is a failure with the matching HTTP status.</p>
+<pre>{
+  "error": "000",
+  "message": "User created successfully.",
+  "user": { "id": 1, "username": "Yash Rana", "role": "admin", "csrf": "..." }
+}</pre>
+  </section>
+
+  <section class="card" style="margin-top:24px">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">Authentication &amp; Security Rules</h2>
+    <ul class="hint" style="margin:0;padding-left:18px;line-height:1.9">
+      <li>Sessions use an <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie and expire after 30 minutes of inactivity.</li>
+      <li>Every <code>POST</code> that needs a session must send the token from <code>action=me</code> in the <code>X-CSRF</code> header.</li>
+      <li>Passwords need 8+ characters with at least one letter and one number, and are stored with <code>password_hash()</code>.</li>
+      <li>Admins cannot delete, demote or deactivate their own account.</li>
+      <li>Standard members receive the directory without phone numbers.</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:24px">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">HTTP Status Codes</h2>
+    <p class="hint" style="margin:0"><code>200/201</code> success · <code>400/422</code> validation problem · <code>401</code> not signed in · <code>403</code> role not allowed · <code>404</code> not found · <code>405</code> wrong method · <code>409</code> duplicate email · <code>419</code> CSRF token missing or expired · <code>429</code> too many failed sign-ins · <code>500</code> server error.</p>
+  </section>
+
+  <section class="card" style="margin-top:24px">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">Quick Start with cURL</h2>
+<pre># 1. Sign in and keep the session cookie
+curl -c jar.txt -d "email=you@example.com&amp;password=YourPass123" \
+  "http://localhost/roster-pro/api/auth.php?action=login"
+
+# 2. Read the CSRF token
+curl -b jar.txt "http://localhost/roster-pro/api/auth.php"
+
+# 3. List active managers (GET needs no CSRF token)
+curl -b jar.txt "http://localhost/roster-pro/api/users.php?role=manager&amp;status=active"
+
+# 4. Create a user (admin only, CSRF header required)
+curl -b jar.txt -H "X-CSRF: &lt;token&gt;" \
+  -d "id=0&amp;username=Jane Doe&amp;email=jane@example.com&amp;password=Welcome123&amp;role=user" \
+  "http://localhost/roster-pro/api/save.php"</pre>
+  </section>
+</main>
+<script>
+if (localStorage.getItem('roster_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+</script>
+</body>
+</html>

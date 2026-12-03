@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Roster Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.sidebar {
+  background: var(--sidebar); color: var(--sidebar-ink);
+  padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  position: sticky; top: 0; height: 100vh;
+}
+.side-top { display: flex; flex-direction: column; gap: 22px; }
+.side-brand { padding: 4px 10px; color: #fff; }
+.menu { display: flex; flex-direction: column; gap: 4px; }
+.menu-btn {
+  display: flex; align-items: center; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  width: 100%; justify-content: flex-start; padding: 10px 12px;
+  background: transparent; color: var(--sidebar-ink); font-weight: 600; border-radius: 9px;
+}
+.menu-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
+.menu-btn.active { background: var(--brand); color: #fff; }
+.side-foot { border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.me-box { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); }
+.me-box strong { display: block; color: #fff; font-size: .86rem; line-height: 1.2; }
+.me-box span { font-size: .75rem; color: #94a3b8; text-transform: capitalize; }
+
+.main-col { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.topbar-l { display: flex; align-items: center; gap: 12px; }
+.topbar h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.topbar-r { display: flex; align-items: center; gap: 10px; }
+.content { padding: 26px 28px 56px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.kpi { position: relative; overflow: hidden; }
+.kpi span { font-size: .82rem; color: var(--muted); font-weight: 600; }
+.kpi b { display: block; font-size: 1.95rem; font-weight: 800; margin-top: 4px; line-height: 1.15; }
+.kpi small { display: block; margin-top: 6px; font-size: .78rem; color: var(--muted); }
+
+.dash-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 22px; }
+.chart-box { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+.bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 155px; padding-top: 16px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bar-fill { width: 100%; max-width: 38px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, var(--brand), #60a5fa); transition: height .3s ease; min-height: 4px; }
+.bar-val { font-size: .75rem; font-weight: 700; color: var(--ink-2); }
+.bar-lbl { font-size: .75rem; color: var(--muted); }
+
+.dept-list { display: grid; gap: 12px; margin-top: 12px; }
+.dept-row { display: grid; gap: 5px; }
+.dept-head { display: flex; justify-content: space-between; font-size: .84rem; font-weight: 600; }
+.prog { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.prog i { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+.filters input { max-width: 240px; }
+.filters select { width: auto; min-width: 130px; }
+.bulk-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 10px; background: var(--brand-soft); border: 1px solid rgba(37,99,235,.25);
+  margin-bottom: 14px; font-size: .88rem; font-weight: 600;
+}
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: .86rem; color: var(--muted); }
+
+.ro .adm-only { display: none !important; }
+.no-mgr .mgr-only { display: none !important; }
+.note-banner {
+  background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(37,99,235,.22);
+  padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: .88rem; font-weight: 600;
+}
+
+.rbac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 22px; }
+.rbac-card h3 { margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; }
+.rbac-card p { margin: 0 0 12px; font-size: .86rem; color: var(--muted); }
+.perm-ok { color: var(--ok); font-weight: 800; }
+.perm-no { color: var(--muted); opacity: .5; }
+
+.donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 14px; }
+.legend { display: grid; gap: 9px; font-size: .86rem; font-weight: 600; flex: 1; min-width: 150px; }
+.legend div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+.act-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .86rem; }
+.act-row:last-child { border-bottom: 0; }
+.act-row span { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.settings-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.mob-btn { display: none; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: fixed; left: -260px; z-index: 60; width: 248px; transition: left .22s ease; }
+  .sidebar.open { left: 0; }
+  .mob-btn { display: inline-flex; }
+  .dash-grid, .settings-grid { grid-template-columns: 1fr; }
+  .content { padding: 18px 16px 48px; }
+  .topbar { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <a class="brand side-brand" href="app.html"><span class="brand-dot">R</span> Roster Pro</a>
+      <nav class="menu">
+        <button class="menu-btn active" data-tab="overview">Overview</button>
+        <button class="menu-btn" data-tab="users">Users Directory</button>
+        <button class="menu-btn" data-tab="roles">Roles &amp; RBAC</button>
+        <button class="menu-btn mgr-only" data-tab="audit">Audit Logs</button>
+        <button class="menu-btn" data-tab="settings">Profile &amp; Settings</button>
+        <a class="menu-btn" href="docs.html" style="color:var(--sidebar-ink)">API Docs ↗</a>
+        <a class="menu-btn" href="index.html" style="color:var(--sidebar-ink)">Project Home ↗</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div class="me-box">
+        <span class="avatar" id="meAv">?</span>
+        <div style="min-width:0">
+          <strong id="meName">Loading...</strong>
+          <span id="meRole">—</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%;background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.1)">Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="btn btn-ghost btn-sm mob-btn" id="mobBtn">☰</button>
+        <h1 id="pageTitle">Overview</h1>
+      </div>
+      <div class="topbar-r">
+        <button class="btn btn-ghost btn-sm" id="themeBtn">Theme</button>
+        <button class="btn btn-primary btn-sm adm-only" id="topAdd">+ Add User</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="note-banner" id="demoBanner" hidden></div>
+      <div class="note-banner" id="roBanner" hidden>
+        You are signed in with standard member access. Contact an administrator to modify users or roles.
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="dash-grid">
+          <div class="card chart-box">
+            <div>
+              <h2 style="margin:0 0 4px;font-size:1rem">7-Day User Growth</h2>
+              <p class="hint" style="margin:0">New account registrations over the last 7 days</p>
+            </div>
+            <div class="bar-chart" id="growthChart"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin:0 0 4px;font-size:1rem">Department Distribution</h2>
+            <p class="hint" style="margin:0">Active &amp; inactive headcount across teams</p>
+            <div class="dept-list" id="deptChart"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h2 style="margin:0 0 4px;font-size:1rem">Role Distribution</h2>
+            <p class="hint" style="margin:0">Share of accounts by permission level</p>
+            <div class="donut-wrap"><div id="donut"></div><div class="legend" id="donutLegend"></div></div>
+          </div>
+          <div class="card mgr-only">
+            <h2 style="margin:0 0 4px;font-size:1rem">Recent Activity</h2>
+            <p class="hint" style="margin:0 0 6px">Latest events from the audit trail</p>
+            <div id="activityList"><div class="empty">Loading activity...</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 style="margin:0;font-size:1rem">Recently Joined Accounts</h2>
+            <button class="btn btn-ghost btn-sm" id="viewAllBtn">View Directory →</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>User</th><th>Email</th><th>Department</th><th>Role</th><th>Joined</th></tr></thead>
+              <tbody id="recentRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: USERS DIRECTORY -->
+      <section id="tab-users" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input id="search" type="search" placeholder="Search name, email, title...">
+              <select id="fRole">
+                <option value="">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="user">User</option>
+              </select>
+              <select id="fStatus">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <select id="fDept"><option value="">All Departments</option></select>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm mgr-only" id="expBtn">Export CSV</button>
+              <button class="btn btn-primary btn-sm adm-only" id="addBtn">+ Add User</button>
+            </div>
+          </div>
+
+          <div class="bulk-bar adm-only" id="bulkBar" hidden>
+            <span id="bulkCount">0 selected</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" id="bAct">Activate</button>
+              <button class="btn btn-ghost btn-sm" id="bDeact">Deactivate</button>
+              <button class="btn btn-danger btn-sm" id="bDel">Delete Selected</button>
+            </div>
+          </div>
+
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="adm-only" style="width:36px"><input type="checkbox" id="selAll" aria-label="Select all"></th>
+                  <th data-sort="username">User</th>
+                  <th data-sort="department">Department</th>
+                  <th data-sort="role">Role</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="created_at">Joined</th>
+                  <th class="adm-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+
+          <div class="pager">
+            <button class="btn btn-ghost btn-sm" id="prevBtn">← Previous</button>
+            <span id="pgInfo">Page 1 of 1</span>
+            <button class="btn btn-ghost btn-sm" id="nextBtn">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ROLES & RBAC -->
+      <section id="tab-roles" hidden>
+        <div class="rbac-grid" id="rbacCards"></div>
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:1rem">Permission Matrix (Server-Enforced)</h2>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Capability</th><th>Admin</th><th>Manager</th><th>User</th></tr></thead>
+              <tbody>
+                <tr><td>View Dashboard &amp; Directory</td><td class="perm-ok">✓ Full</td><td class="perm-ok">✓ Full</td><td class="perm-ok">✓ Read-Only</td></tr>
+                <tr><td>Update Own Profile &amp; Password</td><td class="perm-ok">✓ Yes</td><td class="perm-ok">✓ Yes</td><td class="perm-ok">✓ Yes</td></tr>
+                <tr><td>View Audit Logs &amp; Export CSV</td><td class="perm-ok">✓ Yes</td><td class="perm-ok">✓ Yes</td><td class="perm-no">— Restricted</td></tr>
+                <tr><td>Create, Edit &amp; Deactivate Users</td><td class="perm-ok">✓ Yes</td><td class="perm-no">— Restricted</td><td class="perm-no">— Restricted</td></tr>
+                <tr><td>Bulk Delete &amp; Role Assignment</td><td class="perm-ok">✓ Yes</td><td class="perm-no">— Restricted</td><td class="perm-no">— Restricted</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AUDIT LOGS -->
+      <section id="tab-audit" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input id="auditSearch" type="search" placeholder="Search actor, target, IP...">
+              <select id="auditAction">
+                <option value="">All Actions</option>
+                <option value="AUTH_LOGIN">Sign In</option>
+                <option value="AUTH_FAILED">Failed Login</option>
+                <option value="USER_CREATED">User Created</option>
+                <option value="USER_UPDATED">User Updated</option>
+                <option value="USER_DELETED">User Deleted</option>
+                <option value="BULK_STATUS">Bulk Status</option>
+                <option value="BULK_DELETE">Bulk Delete</option>
+                <option value="CSV_EXPORT">CSV Export</option>
+                <option value="PASSWORD_CHANGED">Password Changed</option>
+                <option value="PROFILE_UPDATED">Profile Updated</option>
+                <option value="AUTH_SIGNUP">Sign Up</option>
+                <option value="AUTH_LOGOUT">Sign Out</option>
+                <option value="AUTH_BLOCKED">Blocked Login</option>
+                <option value="AUTH_DEMO">Demo Session</option>
+                <option value="ADMIN_SETUP">Admin Setup</option>
+                <option value="DEMO_SEEDED">Demo Data Loaded</option>
+              </select>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="auditRefresh">Refresh</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button class="btn btn-ghost btn-sm" id="aPrev">← Previous</button>
+            <span id="aPgInfo">Page 1 of 1</span>
+            <button class="btn btn-ghost btn-sm" id="aNext">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE & SETTINGS -->
+      <section id="tab-settings" hidden>
+        <div class="settings-grid">
+          <div class="card">
+            <h2 style="margin:0 0 6px;font-size:1.05rem">Personal Profile</h2>
+            <p class="hint" style="margin:0 0 14px">Keep your account details up to date.</p>
+            <form id="profForm">
+              <div class="grid-2">
+                <div><label for="pfName">Full name</label><input id="pfName" name="username" required></div>
+                <div><label for="pfEmail">Email</label><input id="pfEmail" name="email" type="email" required></div>
+              </div>
+              <div class="grid-2">
+                <div><label for="pfDept">Department</label><input id="pfDept" name="department"></div>
+                <div><label for="pfTitle">Job title</label><input id="pfTitle" name="job_title"></div>
+              </div>
+              <label for="pfPhone">Phone number</label>
+              <input id="pfPhone" name="phone" placeholder="+91 98250 00000">
+              <div class="row-end"><button class="btn btn-primary" id="pfSave">Save Profile</button></div>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="card">
+              <h2 style="margin:0 0 6px;font-size:1.05rem">Change Password</h2>
+              <p class="hint" style="margin:0 0 14px">Use a strong password of at least 8 characters.</p>
+              <form id="pwForm">
+                <label for="curPw">Current password</label>
+                <input id="curPw" name="current_password" type="password" autocomplete="current-password" required>
+                <label for="newPw">New password</label>
+                <input id="newPw" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+                <div class="row-end"><button class="btn btn-primary" id="pwSave">Update Password</button></div>
+              </form>
+            </div>
+
+            <div class="card adm-only">
+              <h2 style="margin:0 0 6px;font-size:1.05rem">Demo &amp; Testing Tools</h2>
+              <p class="hint" style="margin:0 0 14px">Populate 12 realistic employees across Engineering, Product, Design, HR, and Finance to showcase charts, filters, and pagination.</p>
+              <button class="btn btn-ghost" id="seedBtn">Load 12 Demo Users</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Add / Edit User Modal -->
+<dialog id="userModal">
+  <h2 id="mTitle" style="margin:0 0 6px">Add User</h2>
+  <p class="hint" id="mSub" style="margin:0 0 14px">Create a new team member account.</p>
+  <form id="userForm" novalidate>
+    <div class="grid-2">
+      <div><label for="uName">Full name</label><input id="uName" name="username" maxlength="60" required></div>
+      <div><label for="uEmail">Email</label><input id="uEmail" name="email" type="email" autocomplete="off" required></div>
+    </div>
+    <div class="grid-2">
+      <div><label for="uDept">Department</label><input id="uDept" name="department" value="Engineering"></div>
+      <div><label for="uTitle">Job title</label><input id="uTitle" name="job_title" value="Software Engineer"></div>
+    </div>
+    <div class="grid-2">
+      <div><label for="uPhone">Phone</label><input id="uPhone" name="phone" placeholder="+91 ..."></div>
+      <div><label for="uPw">Password</label><input id="uPw" name="password" type="password" autocomplete="new-password"></div>
+    </div>
+    <p class="hint" id="uPwHint">At least 8 characters. Stored as a secure bcrypt hash.</p>
+    <div class="grid-2">
+      <div><label for="uRole">Role</label>
+        <select id="uRole" name="role"><option value="user">User</option><option value="manager">Manager</option><option value="admin">Admin</option></select>
+      </div>
+      <div><label for="uStatus">Status</label>
+        <select id="uStatus" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+    </div>
+    <div class="row-end">
+      <button type="button" class="btn btn-ghost" id="mCancel">Cancel</button>
+      <button class="btn btn-primary" id="mSave">Save User</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm Delete Modal -->
+<dialog id="delModal">
+  <h2 style="margin:0 0 8px">Confirm Deletion</h2>
+  <p id="delText" style="margin:0;color:var(--muted)"></p>
+  <div class="row-end">
+    <button class="btn btn-ghost" id="dCancel">Cancel</button>
+    <button class="btn btn-danger" id="dConfirm">Delete Permanently</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+if (localStorage.getItem('roster_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+
+let me = null, editId = 0, pendingDelete = null, timer, auditTimer;
+const selected = new Set();
+const st = { q:'', role:'', status:'', department:'', sort:'created_at', dir:'desc', page:1 };
+const ast = { q:'', action:'', page:1 };
+
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg;
+  t.className = 'show ' + (bad ? 'bad' : 'ok');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 5000);
+}
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function fmtDate(str){
+  if (!str) return '—';
+  return new Date(str.replace(' ', 'T')).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+}
+
+async function api(url, body){
+  const o = body ? { method:'POST', body:new URLSearchParams(body), headers:{'X-CSRF': me ? me.csrf : ''} } : {};
+  const res = await fetch(url, o), txt = await res.text();
+  let r;
+  try { r = JSON.parse(txt); }
+  catch { throw new Error('Server error (HTTP ' + res.status + ').'); }
+  if (r.error === '401') { location.href = 'login.html'; return r; }
+  return r;
+}
+
+// Navigation & Theme
+$('#themeBtn').onclick = () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? '' : 'dark';
+  localStorage.setItem('roster_theme', r.dataset.theme);
+};
+$('#mobBtn').onclick = () => $('#sidebar').classList.toggle('open');
+
+const titles = { overview:'Overview', users:'Users Directory', roles:'Roles & RBAC', audit:'Audit Logs', settings:'Profile & Settings' };
+function switchTab(tab){
+  $$('.menu-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  Object.keys(titles).forEach(k => $('#tab-' + k).hidden = k !== tab);
+  $('#pageTitle').textContent = titles[tab] || 'Dashboard';
+  $('#sidebar').classList.remove('open');
+  if (tab === 'audit') loadAudit();
+}
+$$('.menu-btn[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('#viewAllBtn').onclick = () => switchTab('users');
+
+// Load Users + Overview Analytics
+async function loadUsers(){
+  try {
+    const r = await api('api/users.php?' + new URLSearchParams(st));
+    if (!r.users) return toast(r.message, true);
+    renderOverview(r);
+    renderTable(r);
+    renderRBAC(r.stats);
+    renderDonut(r.stats);
+    loadActivity();
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderOverview(r){
+  const s = r.stats || {};
+  const total = Number(s.total || 0), active = Number(s.active || 0);
+  const rate = total ? Math.round((active / total) * 100) : 0;
+
+  const kpis = [
+    ['Total Accounts', total, 'Across all departments'],
+    ['Active Users', active, rate + '% active rate'],
+    ['Admins & Managers', Number(s.admins || 0) + Number(s.managers || 0), (s.admins || 0) + ' admins · ' + (s.managers || 0) + ' managers'],
+    ['New This Week', Number(s.week || 0), 'Last 7 days growth']
+  ];
+  const grid = $('#kpiGrid'); grid.innerHTML = '';
+  kpis.forEach(([lbl, val, sub]) => {
+    const c = el('div', 'card kpi');
+    c.append(el('span', '', lbl), el('b', '', val), el('small', '', sub));
+    grid.append(c);
+  });
+
+  // 7-day bar chart
+  const chart = $('#growthChart'); chart.innerHTML = '';
+  const maxV = Math.max(1, ...r.trend.map(t => t.count));
+  r.trend.forEach(t => {
+    const col = el('div', 'bar-col');
+    const bar = el('div', 'bar-fill');
+    bar.style.height = Math.max(6, Math.round((t.count / maxV) * 115)) + 'px';
+    bar.title = t.full + ': ' + t.count + ' signups';
+    col.append(el('span', 'bar-val', t.count), bar, el('span', 'bar-lbl', t.date));
+    chart.append(col);
+  });
+
+  // Department bars + filter dropdown
+  const dBox = $('#deptChart'); dBox.innerHTML = '';
+  const fDept = $('#fDept'), prevDept = fDept.value;
+  fDept.innerHTML = '<option value="">All Departments</option>';
+  (r.departments || []).forEach(d => {
+    const opt = el('option', '', d.department + ' (' + d.cnt + ')'); opt.value = d.department;
+    fDept.append(opt);
+    const row = el('div', 'dept-row');
+    const head = el('div', 'dept-head');
+    head.append(el('span', '', d.department), el('span', '', d.cnt));
+    const prog = el('div', 'prog'), fill = el('i');
+    fill.style.width = (total ? Math.round((d.cnt / total) * 100) : 0) + '%';
+    prog.append(fill);
+    row.append(head, prog);
+    dBox.append(row);
+  });
+  fDept.value = prevDept;
+
+  // Recent signups
+  const rb = $('#recentRows'); rb.innerHTML = '';
+  (r.recent || []).forEach(u => {
+    const tr = el('tr');
+    const uc = el('td'); const wrap = el('div', 'user-cell');
+    wrap.append(el('span', 'avatar', u.username.charAt(0).toUpperCase()), el('strong', '', u.username));
+    uc.append(wrap);
+    const rt = el('td'); rt.append(el('span', 'badge ' + u.role, u.role));
+    tr.append(uc, el('td', '', u.email), el('td', '', u.department || 'General'), rt, el('td', '', fmtDate(u.created_at)));
+    rb.append(tr);
+  });
+}
+
+function renderTable(r){
+  $$('th[data-sort]').forEach(t => t.dataset.on = t.dataset.sort === st.sort ? (st.dir === 'asc' ? '▲' : '▼') : '');
+  const body = $('#userRows'); body.innerHTML = '';
+  selected.clear(); updateBulkBar(); $('#selAll').checked = false;
+
+  if (!r.users.length) {
+    const tr = el('tr'), td = el('td', 'empty', 'No users match the current filters.');
+    td.colSpan = 7; tr.append(td); body.append(tr);
+  }
+
+  r.users.forEach(u => {
+    const tr = el('tr');
+    const chkTd = el('td', 'adm-only');
+    const cb = el('input'); cb.type = 'checkbox'; cb.disabled = u.id == me.id;
+    cb.onchange = () => { cb.checked ? selected.add(u.id) : selected.delete(u.id); updateBulkBar(); };
+    chkTd.append(cb);
+
+    const uTd = el('td'), wrap = el('div', 'user-cell'), info = el('div');
+    info.append(el('strong', '', u.username), el('span', 'user-sub', u.email));
+    wrap.append(el('span', 'avatar', u.username.charAt(0).toUpperCase()), info);
+    uTd.append(wrap);
+
+    const dTd = el('td');
+    dTd.append(el('div', '', u.department || 'General'), el('span', 'user-sub', u.job_title || 'Team Member'));
+
+    const rTd = el('td'); rTd.append(el('span', 'badge ' + u.role, u.role));
+    const sTd = el('td'); sTd.append(el('span', 'badge ' + u.status, u.status));
+
+    const aTd = el('td', 'adm-only');
+    const acts = el('div'); acts.style.display = 'flex'; acts.style.gap = '6px';
+    const ed = el('button', 'btn btn-ghost btn-sm', 'Edit');
+    ed.onclick = () => openUserModal(u);
+    const del = el('button', 'btn btn-outline-danger btn-sm', 'Delete');
+    del.disabled = u.id == me.id;
+    del.onclick = () => {
+      pendingDelete = { mode:'single', id:u.id };
+      $('#delText').textContent = u.username + ' (' + u.email + ') will be permanently deleted.';
+      $('#delModal').showModal();
+    };
+    acts.append(ed, del); aTd.append(acts);
+
+    tr.append(chkTd, uTd, dTd, rTd, sTd, el('td', '', fmtDate(u.created_at)), aTd);
+    body.append(tr);
+  });
+
+  st.page = r.page;
+  $('#pgInfo').textContent = 'Page ' + r.page + ' of ' + r.pages + ' (' + r.total + ' total)';
+  $('#prevBtn').disabled = r.page <= 1;
+  $('#nextBtn').disabled = r.page >= r.pages;
+}
+
+function renderDonut(s){
+  const parts = [['Admins', Number(s.admins || 0), '#2563eb'], ['Managers', Number(s.managers || 0), '#7c3aed'], ['Users', Number(s.members || 0), '#94a3b8']];
+  const total = parts.reduce((a, p) => a + p[1], 0);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 42 42'); svg.setAttribute('width', '150'); svg.setAttribute('height', '150');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Role distribution donut chart');
+  const track = document.createElementNS(NS, 'circle');
+  ['cx','cy'].forEach(a => track.setAttribute(a, '21')); track.setAttribute('r', '15.9155');
+  track.setAttribute('fill', 'none'); track.style.stroke = 'rgba(148,163,184,.25)'; track.setAttribute('stroke-width', '5');
+  svg.append(track);
+  let offset = 25;
+  parts.forEach(([name, v, color]) => {
+    if (!total || !v) return;
+    const pct = v / total * 100;
+    const c = document.createElementNS(NS, 'circle');
+    ['cx','cy'].forEach(a => c.setAttribute(a, '21')); c.setAttribute('r', '15.9155'); c.setAttribute('fill', 'none');
+    c.style.stroke = color; c.setAttribute('stroke-width', '5');
+    c.setAttribute('stroke-dasharray', pct + ' ' + (100 - pct)); c.setAttribute('stroke-dashoffset', String(offset));
+    svg.append(c); offset -= pct;
+  });
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('x', '21'); t.setAttribute('y', '23.2'); t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('font-size', '7'); t.setAttribute('font-weight', '800'); t.style.fill = 'currentColor'; t.textContent = String(total);
+  svg.append(t);
+  const box = $('#donut'); box.innerHTML = ''; box.append(svg);
+  const lg = $('#donutLegend'); lg.innerHTML = '';
+  parts.forEach(([name, v, color]) => {
+    const row = el('div'), left = el('span'), dot = el('i');
+    dot.style.background = color; left.append(dot, document.createTextNode(name));
+    row.append(left, el('span', '', v + (total ? ' (' + Math.round(v / total * 100) + '%)' : '')));
+    lg.append(row);
+  });
+}
+
+async function loadActivity(){
+  if (!me || me.role === 'user') return;
+  try {
+    const r = await api('api/audit.php?page=1');
+    const box = $('#activityList'); box.innerHTML = '';
+    const logs = (r.logs || []).slice(0, 6);
+    if (!logs.length) { box.append(el('div', 'empty', 'No activity recorded yet.')); return; }
+    logs.forEach(l => {
+      const row = el('div', 'act-row'), left = el('div');
+      left.append(el('strong', '', l.actor_name), document.createTextNode(' · ' + l.action.replace(/_/g, ' ').toLowerCase()));
+      if (l.target) left.append(el('span', 'user-sub', l.target));
+      row.append(left, el('span', '', fmtDate(l.created_at)));
+      box.append(row);
+    });
+  } catch (e) { /* activity is optional */ }
+}
+
+function renderRBAC(s){
+  const box = $('#rbacCards'); box.innerHTML = '';
+  [
+    ['Admin', s.admins || 0, 'admin', 'Full system control including user CRUD, bulk operations, role changes, and demo seeding.'],
+    ['Manager', s.managers || 0, 'manager', 'Operational visibility with access to user directory, analytics, audit logs, and CSV exports.'],
+    ['User', s.members || 0, 'user', 'Standard workspace member with read-only directory visibility and self-service profile settings.']
+  ].forEach(([name, cnt, cls, desc]) => {
+    const c = el('div', 'card rbac-card');
+    const h = el('h3'); h.append(el('span', '', name), el('span', 'badge ' + cls, cnt + ' accounts'));
+    c.append(h, el('p', '', desc));
+    box.append(c);
+  });
+}
+
+function updateBulkBar(){
+  $('#bulkBar').hidden = selected.size === 0;
+  $('#bulkCount').textContent = selected.size + ' user(s) selected';
+}
+
+$('#selAll').onchange = e => {
+  $$('#userRows input[type="checkbox"]:not(:disabled)').forEach((cb, i) => {
+    cb.checked = e.target.checked;
+    cb.dispatchEvent(new Event('change'));
+  });
+};
+
+async function runBulk(mode, status = ''){
+  try {
+    const r = await api('api/delete.php', { mode, status, ids: [...selected].join(',') });
+    toast(r.message, r.error !== '200');
+    loadUsers();
+  } catch (e) { toast(e.message, true); }
+}
+$('#bAct').onclick = () => runBulk('bulk_status', 'active');
+$('#bDeact').onclick = () => runBulk('bulk_status', 'inactive');
+$('#bDel').onclick = () => {
+  pendingDelete = { mode:'bulk_delete' };
+  $('#delText').textContent = selected.size + ' selected user(s) will be permanently removed.';
+  $('#delModal').showModal();
+};
+
+// Filters & Sorting
+$$('th[data-sort]').forEach(t => t.onclick = () => {
+  st.dir = st.sort === t.dataset.sort && st.dir === 'asc' ? 'desc' : 'asc';
+  st.sort = t.dataset.sort; st.page = 1; loadUsers();
+});
+$('#search').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { st.q = e.target.value.trim(); st.page = 1; loadUsers(); }, 280); };
+$('#fRole').onchange = e => { st.role = e.target.value; st.page = 1; loadUsers(); };
+$('#fStatus').onchange = e => { st.status = e.target.value; st.page = 1; loadUsers(); };
+$('#fDept').onchange = e => { st.department = e.target.value; st.page = 1; loadUsers(); };
+$('#prevBtn').onclick = () => { st.page--; loadUsers(); };
+$('#nextBtn').onclick = () => { st.page++; loadUsers(); };
+$('#expBtn').onclick = () => {
+  const p = new URLSearchParams({ q:st.q, role:st.role, status:st.status, department:st.department });
+  location.href = 'api/export.php?' + p;
+};
+
+// Add / Edit User Modal
+function openUserModal(u){
+  editId = u ? u.id : 0;
+  $('#userForm').reset();
+  $('#mTitle').textContent = u ? 'Edit User' : 'Add New User';
+  $('#mSub').textContent = u ? 'Update account details, department, or access level.' : 'Provision a new workspace account.';
+  $('#uPwHint').textContent = u ? 'Leave blank to keep the current password.' : 'At least 8 characters. Stored as a secure bcrypt hash.';
+  if (u) {
+    $('#uName').value = u.username;
+    $('#uEmail').value = u.email;
+    $('#uDept').value = u.department || 'General';
+    $('#uTitle').value = u.job_title || 'Team Member';
+    $('#uPhone').value = u.phone || '';
+    $('#uRole').value = u.role;
+    $('#uStatus').value = u.status;
+  }
+  $('#userModal').showModal();
+}
+$('#addBtn').onclick = $('#topAdd').onclick = () => openUserModal(null);
+$('#mCancel').onclick = () => $('#userModal').close();
+
+$('#userForm').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target)); d.id = editId;
+  if (!d.username.trim()) return toast('Enter a full name.', true);
+  if (!/^\S+@\S+\.\S+$/.test(d.email)) return toast('Enter a valid email address.', true);
+  if ((!editId || d.password) && d.password.length < 8) return toast('Password must be at least 8 characters.', true);
+  $('#mSave').disabled = true;
+  try {
+    const r = await api('api/save.php', d);
+    if (r.error === '000') {
+      $('#userModal').close();
+      toast(r.message, false);
+      if (editId == me.id) { me.username = d.username; $('#meName').textContent = me.username; }
+      loadUsers();
+    } else toast(r.message, true);
+  } catch (err) { toast(err.message, true); }
+  $('#mSave').disabled = false;
+};
+
+$('#dCancel').onclick = () => $('#delModal').close();
+$('#dConfirm').onclick = async () => {
+  $('#delModal').close();
+  if (!pendingDelete) return;
+  if (pendingDelete.mode === 'bulk_delete') return runBulk('bulk_delete');
+  try {
+    const r = await api('api/delete.php', { id: pendingDelete.id });
+    toast(r.message, r.error !== '200');
+    loadUsers();
+  } catch (e) { toast(e.message, true); }
+};
+
+// Audit Logs
+async function loadAudit(){
+  try {
+    const r = await api('api/audit.php?' + new URLSearchParams(ast));
+    if (!r.logs) return;
+    const body = $('#auditRows'); body.innerHTML = '';
+    if (!r.logs.length) {
+      const tr = el('tr'), td = el('td', 'empty', 'No audit events recorded yet.');
+      td.colSpan = 6; tr.append(td); body.append(tr);
+    }
+    r.logs.forEach(l => {
+      const tr = el('tr');
+      const actTd = el('td'); actTd.append(el('span', 'badge ' + (l.action.includes('FAIL') || l.action.includes('DEL') ? 'inactive' : 'admin'), l.action));
+      tr.append(
+        el('td', '', l.created_at),
+        el('td', '', l.actor_name),
+        actTd,
+        el('td', '', l.target || '—'),
+        el('td', '', l.details || '—'),
+        el('td', '', l.ip_address || '—')
+      );
+      body.append(tr);
+    });
+    ast.page = r.page;
+    $('#aPgInfo').textContent = 'Page ' + r.page + ' of ' + r.pages + ' (' + r.total + ' events)';
+    $('#aPrev').disabled = r.page <= 1;
+    $('#aNext').disabled = r.page >= r.pages;
+  } catch (e) { toast(e.message, true); }
+}
+$('#auditSearch').oninput = e => { clearTimeout(auditTimer); auditTimer = setTimeout(() => { ast.q = e.target.value.trim(); ast.page = 1; loadAudit(); }, 280); };
+$('#auditAction').onchange = e => { ast.action = e.target.value; ast.page = 1; loadAudit(); };
+$('#auditRefresh').onclick = loadAudit;
+$('#aPrev').onclick = () => { ast.page--; loadAudit(); };
+$('#aNext').onclick = () => { ast.page++; loadAudit(); };
+
+// Profile & Password Settings
+$('#profForm').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target)); d.type = 'info';
+  $('#pfSave').disabled = true;
+  try {
+    const r = await api('api/profile.php', d);
+    toast(r.message, r.error !== '000');
+    if (r.error === '000') { me.username = d.username; me.email = d.email.toLowerCase(); $('#meName').textContent = d.username; $('#meAv').textContent = d.username.charAt(0).toUpperCase(); loadUsers(); }
+  } catch (err) { toast(err.message, true); }
+  $('#pfSave').disabled = false;
+};
+
+$('#pwForm').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target)); d.type = 'password';
+  $('#pwSave').disabled = true;
+  try {
+    const r = await api('api/profile.php', d);
+    toast(r.message, r.error !== '000');
+    if (r.error === '000') e.target.reset();
+  } catch (err) { toast(err.message, true); }
+  $('#pwSave').disabled = false;
+};
+
+$('#seedBtn').onclick = async () => {
+  $('#seedBtn').disabled = true;
+  try {
+    const r = await api('api/seed.php', { go:1 });
+    toast(r.message, r.error !== '000');
+    loadUsers();
+  } catch (e) { toast(e.message, true); }
+  $('#seedBtn').disabled = false;
+};
+
+$('#logoutBtn').onclick = async () => {
+  try { await api('api/auth.php?action=logout', { x:1 }); } catch (e) { /* leave anyway */ }
+  location.href = 'login.html';
+};
+
+// Boot
+(async () => {
+  try {
+    const r = await api('api/auth.php');
+    if (!r.user || !r.user.id) { location.href = 'login.html'; return; }
+    me = r.user;
+    document.body.classList.toggle('ro', me.role !== 'admin');
+    document.body.classList.toggle('no-mgr', me.role !== 'admin' && me.role !== 'manager');
+    $('#roBanner').hidden = me.role !== 'user';
+    if ((me.email || '').toLowerCase().endsWith('@demo.local')) {
+      const b = $('#demoBanner'); b.hidden = false;
+      b.textContent = 'You are exploring a shared demo session as ' + me.role + '. Changes you make are visible to everyone using this demo.';
+    }
+    $('#meName').textContent = me.username;
+    $('#meRole').textContent = me.role;
+    $('#meAv').textContent = me.username.charAt(0).toUpperCase();
+
+    // Populate profile form
+    $('#pfName').value = me.username || '';
+    $('#pfEmail').value = me.email || '';
+    $('#pfDept').value = me.department || '';
+    $('#pfTitle').value = me.job_title || '';
+    $('#pfPhone').value = me.phone || '';
+
+    loadUsers();
+  } catch (e) { toast(e.message, true); }
+})();
+</script>
+</body>
+</html>
