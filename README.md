@@ -2,7 +2,8 @@
 
 A full-stack role-based access control (RBAC) platform built with **PHP 8**, **MySQL** and **vanilla JavaScript**, with no frameworks and no build step. It includes a searchable user directory, live analytics, bulk operations, CSV export, a complete audit trail and a documented JSON REST API.
 
-(https://github.com/user-attachments/assets/c8160195-57da-4e9a-aa46-ab96f5d7efbd)
+<img width="2400" height="1400" alt="hero" src="https://github.com/user-attachments/assets/f027907f-8df4-484a-b409-784489609158" />
+
 
 
 🌐 **Website Link:** (http://localhost/RosterPro/)
